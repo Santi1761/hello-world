@@ -1,0 +1,27 @@
+trigger:
+  - main # O master, fíjate cómo se llama tu rama principal abajo a la izquierda en VS Code
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+# 1. Instalar Node.js
+- task: NodeTool@0
+  inputs:
+    versionSpec: '20.x'
+  displayName: 'Instalar Node.js'
+
+# 2. Instalar dependencias y Compilar Angular
+- script: |
+    npm install
+    npm run build
+  displayName: 'Compilar proyecto Angular'
+
+# 3. Desplegar a AWS S3
+- script: |
+    aws s3 sync dist/hello-world/browser/ s3://hello-world-bucket-pragma --delete
+  displayName: 'Desplegar a AWS S3'
+  env:
+    AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)
+    AWS_SECRET_ACCESS_KEY: $(AWS_SECRET_ACCESS_KEY)
+    AWS_DEFAULT_REGION: 'us-east-1'
